@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Pedro Lobato" }]
-dependencies = ["httpx>=0.28,<0.29"]
+dependencies = ["httpx>=0.28,<0.30"]
 
 [project.scripts]
 moonback = "moonback.__main__:main"
