@@ -70,14 +70,14 @@ class MoonHour:
         return f"Phase: {self.illumination_pct:.2f}% Days: {self.cycle_age_days:.3f}"
 
 
-def format_caption(hour: MoonHour, *notes: str | None) -> str:
+def format_caption(hour: MoonHour, *notes: str | None, phase: str | None = None) -> str:
     """The caption drawn onto the wallpaper, plus any extra clauses.
 
     Takes several because a night can be more than one thing at once: the full
     moon of 2026-05-31 is both a micromoon and a blue moon, and an eclipse can
-    coincide with a supermoon.
+    coincide with a supermoon. ``phase``, the phase's name, leads when given.
     """
-    return " - ".join([hour.label, *(note for note in notes if note)])
+    return " - ".join([part for part in (phase, hour.label, *notes) if part])
 
 
 def parse_mooninfo(text: str) -> tuple[MoonHour, ...]:
@@ -145,6 +145,15 @@ def frame_number(index: int) -> int:
 def frame_filename(index: int) -> str:
     """The NASA filename for a zero-based hour index, e.g. ``moon.0001.tif``."""
     return f"moon.{frame_number(index):04d}.tif"
+
+
+def label_filename(index: int) -> str:
+    """The SVS crater-labels overlay for an hour, e.g. ``label.0001.png``.
+
+    A separate sequence registered pixel-for-pixel to the ``plain`` frames:
+    transparent except for the names, so it composites straight over them.
+    """
+    return f"label.{frame_number(index):04d}.png"
 
 
 def select_hour(rows: tuple[MoonHour, ...], moment: datetime) -> tuple[MoonHour, int]:

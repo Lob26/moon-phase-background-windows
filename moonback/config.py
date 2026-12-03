@@ -115,6 +115,8 @@ class Config:
     caption_corner: str = "bottom-right"
     eclipse_imagery: bool = True
     """Swap in NASA's telescopic eclipse render while an eclipse is under way."""
+    crater_labels: bool = False
+    """Overlay NASA's crater-name layer. Off unless asked for: it changes the picture."""
 
     @property
     def ephemeris_path(self) -> Path:
@@ -162,6 +164,12 @@ class Config:
         return (
             f"{self._collection_url}/frames/"
             f"{self.profile.frame_resolution}/plain/{filename}"
+        )
+
+    def labels_url(self, filename: str) -> str:
+        return (
+            f"{self._collection_url}/frames/"
+            f"{self.profile.frame_resolution}/labels/{filename}"
         )
 
     def eclipse_frame_url(self, svs_id: int, filename: str) -> str:
@@ -336,6 +344,12 @@ def load_config(now: datetime | None = None) -> Config:
         default=True,
     )
 
+    crater_labels = _as_bool(
+        _setting(settings, "MOONBACK_CRATER_LABELS", "crater_labels"),
+        "crater_labels",
+        default=False,
+    )
+
     year = _as_int(
         _setting(settings, "MOONBACK_YEAR", "year"),
         "year",
@@ -370,6 +384,7 @@ def load_config(now: datetime | None = None) -> Config:
         observer=_read_observer(settings),
         caption_corner=corner,
         eclipse_imagery=eclipse_imagery,
+        crater_labels=crater_labels,
     )
 
     # The ephemeris is deliberately NOT checked here: it is a cache, fetched on

@@ -22,10 +22,12 @@ from .moondata import (
     MoonHour,
     format_caption,
     frame_filename,
+    label_filename,
     parse_mooninfo,
     select_hour,
 )
 from .nasa import DownloadError, download
+from .phases import phase_name
 from .visibility import altitude_degrees
 from .visibility import describe as describe_visibility
 from .wallpaper import RenderError, Target, apply_wallpaper, compose, resolve_targets
@@ -122,6 +124,15 @@ class FrameSource:
     canvas scales with it, so the framing maths needs the real number.
     """
 
+    labels_url: str | None = None
+    """NASA's crater-name overlay for this frame, or None for none.
+
+    Only the standard sequence has one. The eclipse sequences are framed
+    differently, so its names would land on the wrong craters.
+    """
+
+    labels_filename: str | None = None
+
 
 def choose_frame(config: Config, moment: datetime, index: int) -> FrameSource:
     """Prefer NASA's telescopic eclipse render when one covers this hour.
@@ -154,12 +165,36 @@ def choose_frame(config: Config, moment: datetime, index: int) -> FrameSource:
             )
 
     filename = frame_filename(index)
+    labels = label_filename(index) if config.crater_labels else None
     return FrameSource(
         url=config.frame_url(filename),
         filename=filename,
         hint="the frame number or this year's SVS collection id is wrong",
         frame_height=frame_height_of(config.profile.frame_resolution),
+        labels_url=config.labels_url(labels) if labels else None,
+        labels_filename=labels,
     )
+
+
+def fetch_labels(client: httpx.Client, config: Config, source: FrameSource) -> Path | None:
+    """Download the crater-name overlay, or return None and carry on without it.
+
+    Best effort, like the eclipse catalogue: the names are an adornment, and a
+    missing overlay must never cost the user their hourly wallpaper.
+    """
+    if source.labels_url is None or source.labels_filename is None:
+        return None
+    try:
+        return download(
+            client,
+            source.labels_url,
+            config.home / source.labels_filename,
+            attempts=config.attempts,
+            not_found_hint="NASA may not publish a labels layer for this year's collection",
+        )
+    except DownloadError as exc:
+        logger.warning("Crater labels unavailable (%s); rendering without them", exc)
+        return None
 
 
 def ensure_ephemeris(client: httpx.Client, config: Config) -> Path:
@@ -222,11 +257,14 @@ def run(
         )
 
         note = eclipse_note(config, now)
-        caption = format_caption(hour, note, *describe_events(rows, now))
+        caption = format_caption(
+            hour, note, *describe_events(rows, now), phase=phase_name(rows, index)
+        )
         headline = visibility_headline(config, hour, now) if note else None
 
         source = choose_frame(config, now, index)
         frame = config.home / source.filename
+        labels: Path | None = None
         try:
             download(
                 client,
@@ -235,6 +273,7 @@ def run(
                 attempts=config.attempts,
                 not_found_hint=source.hint,
             )
+            labels = fetch_labels(client, config, source)
             # The frame is downloaded once and composed once per monitor: the
             # picture is the same everywhere, only the crop and caption differ.
             for target in targets:
@@ -248,11 +287,14 @@ def run(
                     render=target.render,
                     moon_scale=_moon_scale_for(config, target, source, hour),
                     headline=headline,
+                    labels=labels,
                 )
         finally:
             # The frames are ~4 MB each and one is downloaded every hour;
             # leaving them behind after a failure is how a checkout fills a disk.
             frame.unlink(missing_ok=True)
+            if labels is not None:
+                labels.unlink(missing_ok=True)
 
     if apply:
         apply_wallpaper(targets)

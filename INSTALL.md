@@ -84,6 +84,7 @@ Every question has a flag, so reinstalls and CI need no human:
     -LocationName "Bogota" -Latitude 4.71 -Longitude -74.07
 .\setup_environment.ps1 -Unattended -CaptionCorner top-right
 .\setup_environment.ps1 -Unattended -NoEclipseImagery -NoLocation
+.\setup_environment.ps1 -Unattended -CraterLabels
 .\setup_environment.ps1 -Unattended -ResetPreferences
 ```
 
@@ -153,6 +154,7 @@ profile  = "standard"     # or "large"
 on_error = "report"       # or "quiet"
 caption_corner = "bottom-right"
 eclipse_imagery = true    # NASA's telescopic render during an eclipse
+crater_labels  = false    # NASA's crater-name overlay
 magick   = "C:\\Program Files\\ImageMagick-7.1.2-Q16-HDRI\\magick.exe"
 
 # Delete this section to turn eclipse visibility off.
@@ -168,6 +170,7 @@ longitude = -74.07
 | `profile` | `MOONBACK_PROFILE` | `standard` | `standard` (5461×3640) or `large` (8192×5461) |
 | `caption_corner` | `MOONBACK_CAPTION_CORNER` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` or `top-left`; the taskbar allowance applies to whichever you pick |
 | `eclipse_imagery` | `MOONBACK_ECLIPSE_IMAGERY` | `true` | Use NASA's telescopic eclipse sequence while an eclipse is under way, where one exists |
+| `crater_labels` | `MOONBACK_CRATER_LABELS` | `false` | Overlay NASA's crater, maria and Apollo-site names; skipped during eclipse imagery |
 | `on_error` | `MOONBACK_ON_ERROR` | `report` | `report` exits non-zero on failure; `quiet` keeps the last wallpaper and exits 0 |
 | `year` | `MOONBACK_YEAR` | current UTC year | Override the ephemeris year; mostly for testing |
 | `connect_timeout` | `MOONBACK_CONNECT_TIMEOUT` | `10` | Seconds to connect to NASA |

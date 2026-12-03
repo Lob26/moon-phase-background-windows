@@ -18,6 +18,7 @@
         .\setup_environment.ps1 -Unattended -SizeProfile large -OnError quiet `
             -LocationName Bogota -Latitude 4.71 -Longitude -74.07
         .\setup_environment.ps1 -Unattended -NoEclipseImagery -NoLocation
+        .\setup_environment.ps1 -Unattended -CraterLabels
 #>
 
 [CmdletBinding()]
@@ -31,6 +32,8 @@ param(
     # Negative switch, like -NoLocation: [bool] parameters bind awkwardly in
     # PowerShell and read badly at a call site.
     [switch] $NoEclipseImagery,
+    # Positive, unlike the one above: the labels are off unless asked for.
+    [switch] $CraterLabels,
     [string] $MagickPath,
     [string] $LocationName,
     [double] $Latitude,
@@ -215,6 +218,24 @@ $eclipseImagery = if ($NoEclipseImagery) { 'false' } else {
         )
 }
 
+# --------- Question: crater labels -------------------------------------
+# NASA publishes a transparent overlay, registered to the same frames, that
+# names the craters along the terminator and the Apollo landing sites.
+$craterLabels = if ($CraterLabels) { 'true' } else {
+    Read-Choice -Question "Label the craters on the Moon?" `
+        -Detail ("NASA publishes an overlay that names the craters along the day/night line,`n" +
+                 "where the shadows make them easiest to see, plus the Apollo landing sites.") `
+        -Default (Get-OrDefault $existing['crater_labels'] 'false') `
+        -Options @(
+            @{ Value = 'false'
+               Label = 'No - just the Moon'
+               Help  = 'The picture stays clean; only the caption is drawn over it.' }
+            @{ Value = 'true'
+               Label = 'Yes - name the craters'
+               Help  = 'NASA''s own labels, in English, moving with the terminator through the month. Skipped during eclipse imagery.' }
+        )
+}
+
 # --------- Question: where you are (for eclipse visibility) ------------
 # NASA's frames never show an eclipse, so the caption is the only signal.
 # Knowing where you are turns "there is an eclipse" into "you can see it".
@@ -262,6 +283,7 @@ $lines = @(
     ("on_error       = `"{0}`"" -f $onErrorChoice),
     ("caption_corner = `"{0}`"" -f $cornerChoice),
     ("eclipse_imagery = {0}"    -f $eclipseImagery),
+    ("crater_labels  = {0}"     -f $craterLabels),
     ("magick         = `"{0}`"" -f $magick.Replace('\', '\\'))
 )
 if ($place) {
