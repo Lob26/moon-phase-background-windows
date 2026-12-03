@@ -198,6 +198,19 @@ between neighbouring rows decides waxing or waning. Age alone can't decide
 that: the synodic month varies by about 13 hours, so no fixed age marks the
 full moon.
 
+### Crater names, from NASA's own overlay
+
+NASA publishes a `labels/` sequence beside the `plain/` frames: transparent
+PNGs, pixel-registered to the same 8,760 hours. Each one names the craters
+along the terminator, where low sunlight makes them stand out, plus the maria
+and the Apollo landing sites. With `crater_labels = true` it is composited
+onto the frame before any scaling, so the names stay on their craters.
+
+Off by default, because it changes the picture. Best-effort, like the eclipse
+catalogue: a missing overlay logs a warning and the wallpaper renders without
+it. It is never drawn over the telescopic eclipse frames, because those are
+framed differently and the names would land on the wrong craters.
+
 ### Will you actually see it?
 
 A lunar eclipse is visible from roughly half the planet — whichever half has the
@@ -602,7 +615,7 @@ moonback/
   nasa.py       download with timeout, bounded retry, atomic rename
   wallpaper.py  one magick pass per screen; IDesktopWallpaper or SPI
   __main__.py   orchestration and exit codes
-tests/          391 tests in 3 groups, no network, no ImageMagick, no Windows
+tests/          411 tests in 3 groups, no network, no ImageMagick, no Windows
 data/           NASA mooninfo_<year>.txt (cached) and lunar_eclipses.txt
 scripts/        one-off scrapers: eclipse catalogue, yearly rollover
 .github/        the January rollover PR

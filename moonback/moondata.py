@@ -147,6 +147,15 @@ def frame_filename(index: int) -> str:
     return f"moon.{frame_number(index):04d}.tif"
 
 
+def label_filename(index: int) -> str:
+    """The SVS crater-labels overlay for an hour, e.g. ``label.0001.png``.
+
+    A separate sequence registered pixel-for-pixel to the ``plain`` frames:
+    transparent except for the names, so it composites straight over them.
+    """
+    return f"label.{frame_number(index):04d}.png"
+
+
 def select_hour(rows: tuple[MoonHour, ...], moment: datetime) -> tuple[MoonHour, int]:
     """Return the ephemeris row for ``moment`` and its zero-based index.
 

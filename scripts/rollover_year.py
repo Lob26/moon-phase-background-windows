@@ -79,6 +79,14 @@ def verify(client: httpx.Client, collection: int, year: int) -> str:
             raise SystemExit(
                 f"id {collection} does not serve a {label} for {year}: {url} -> {status}"
             )
+
+    # Warned, not fatal: the overlay is opt-in and best-effort at runtime, and
+    # refusing the year over it would take everyone's wallpaper down with it.
+    labels = f"{base}/frames/3840x2160_16x9_30p/labels/label.0001.png"
+    status = client.head(labels).status_code
+    if status != httpx.codes.OK:
+        prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
+        print(f"{prefix}id {collection} serves no crater labels for {year}: {labels} -> {status}")
     return mooninfo
 
 

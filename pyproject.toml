@@ -52,9 +52,9 @@ select = ["E", "F", "I", "UP", "B", "SIM", "PL"]
 # download_frame and compose take injectable collaborators (sleep, jitter) and
 # independent rendering knobs as keyword-only arguments; five is too tight for
 # that shape. compose() sits at the limit: canvas, moon, caption, destination,
-# placement, render, moon_scale and headline are each independently varied by
-# a caller or a test, so none of them collapse into another.
-max-args = 9
+# placement, render, moon_scale, headline and labels are each independently
+# varied by a caller or a test, so none of them collapse into another.
+max-args = 10
 
 [tool.ruff.lint.per-file-ignores]
 # Asserting on literal counts is the point of a test, not a magic number.

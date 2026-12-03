@@ -68,6 +68,7 @@ def compose(
     render: Screen | None = None,
     moon_scale: float = 1.0,
     headline: str | None = None,
+    labels: Path | None = None,
 ) -> Path:
     """Centre the moon frame on the star canvas, caption it, and write the result.
 
@@ -84,19 +85,24 @@ def compose(
     ``moon_scale`` shrinks the Moon before compositing so it survives that crop
     on a screen wider than the canvas. At 1.0 -- every conventional aspect
     ratio -- nothing is emitted for it and the frame is composited untouched.
+
+    ``labels`` is NASA's crater-name overlay, laid on the frame before any
+    scaling so the names stay on the craters they belong to.
     """
     spot = placement
     logger.debug("Caption at %s %+d%+d", spot.gravity, spot.x, spot.caption_y)
 
     command = [magick, str(canvas)]
 
+    moon_layer = [str(moon)]
+    if labels is not None:
+        moon_layer += [str(labels), "-composite"]
     if moon_scale < 1.0:
-        # Parenthesised so the resize applies to the moon alone and not to the
-        # canvas already on the stack.
         logger.info("Shrinking the Moon to %.1f%% so it fits the screen", 100 * moon_scale)
-        command += ["(", str(moon), "-resize", f"{moon_scale * 100:.4f}%", ")"]
-    else:
-        command += [str(moon)]
+        moon_layer += ["-resize", f"{moon_scale * 100:.4f}%"]
+    # Parenthesised so the overlay and the resize apply to the moon alone and
+    # not to the canvas already on the stack.
+    command += ["(", *moon_layer, ")"] if len(moon_layer) > 1 else moon_layer
 
     command += ["-gravity", "center", "-composite"]
 

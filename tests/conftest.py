@@ -44,6 +44,7 @@ _GROUPS = {
     "test_layout": "rendering",
     "test_events": "astronomy",
     "test_phases": "astronomy",
+    "test_crater_labels": "rendering",
     "test_monitors": "rendering",
     "test_wallpaper": "rendering",
 }
