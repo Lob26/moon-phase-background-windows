@@ -26,6 +26,7 @@ from .moondata import (
     select_hour,
 )
 from .nasa import DownloadError, download
+from .phases import phase_name
 from .visibility import altitude_degrees
 from .visibility import describe as describe_visibility
 from .wallpaper import RenderError, Target, apply_wallpaper, compose, resolve_targets
@@ -222,7 +223,9 @@ def run(
         )
 
         note = eclipse_note(config, now)
-        caption = format_caption(hour, note, *describe_events(rows, now))
+        caption = format_caption(
+            hour, note, *describe_events(rows, now), phase=phase_name(rows, index)
+        )
         headline = visibility_headline(config, hour, now) if note else None
 
         source = choose_frame(config, now, index)
